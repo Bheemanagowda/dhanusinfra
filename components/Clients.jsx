@@ -3,16 +3,17 @@
 import Link from 'next/link';
 import { useRef } from 'react';
 import { gsap, useGSAP } from '@/lib/gsap';
-import { clients } from '@/lib/data';
+import { clients, services } from '@/lib/data';
 import ClientLogo from './ClientLogo';
 import SectionLabel from './SectionLabel';
 import Icon from './Icon';
 
-/** Home-page client logos: two rows scrolling in opposite directions. */
+const SHOW = 10; // number of client logos on the home page
+
+/** Home-page clients: title on the left, 10 client logos on the right. Each opens the Clients page. */
 export default function Clients() {
   const root = useRef(null);
-  const half = Math.ceil(clients.length / 2);
-  const rows = [clients.slice(0, half), clients.slice(half)];
+  const list = clients.slice(0, SHOW);
 
   useGSAP(
     () => {
@@ -26,54 +27,71 @@ export default function Clients() {
           ease: 'power3.out',
           scrollTrigger: { trigger: root.current, start: 'top 75%' },
         });
-
-        gsap.utils.toArray('[data-cl-track]').forEach((track, i) => {
-          const loop = gsap.fromTo(
-            track,
-            { xPercent: i % 2 ? -50 : 0 },
-            { xPercent: i % 2 ? 0 : -50, duration: 40, ease: 'none', repeat: -1 }
-          );
-          track.addEventListener('mouseenter', () => gsap.to(loop, { timeScale: 0, duration: 0.6 }));
-          track.addEventListener('mouseleave', () => gsap.to(loop, { timeScale: 1, duration: 0.6 }));
-        });
       });
     },
     { scope: root }
   );
 
   return (
-    <section id="clients" ref={root} className="overflow-hidden py-[50px]">
-      <div className="container-site flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
+    <section id="clients" ref={root} className="relative overflow-hidden py-[50px]">
+      <div className="pointer-events-none absolute -right-40 top-1/2 h-[28rem] w-[28rem] -translate-y-1/2 rounded-full bg-accent/10 blur-[110px]" aria-hidden="true" />
+
+      <div className="container-site relative grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+        {/* ── left: title ── */}
+        <div className="lg:col-span-5">
           <div data-cl-head>
             <SectionLabel index="05">Our clients</SectionLabel>
           </div>
           <h2 data-cl-head className="title-flow h-display mt-6 text-[clamp(2.25rem,4.5vw,3.5rem)]">
-            Trusted by businesses
+            Our valuable
             <br />
-            across <span className="text-accent">Bengaluru.</span>
+            <span className="text-accent">customers.</span>
           </h2>
-        </div>
-        <div data-cl-head className="max-w-sm">
-          <p className="text-ink/65">
-            Developers, corporates, hospitals, retailers and manufacturers rely on us for construction, facades and interiors.
+          <p data-cl-head className="mt-5 max-w-md leading-relaxed text-ink/65">
+            Developers, corporates, hospitals, retailers and manufacturers rely on us for construction, facades and
+            interiors.
           </p>
-          <Link href="/clients" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold hover:text-accent">
-            View all clients <Icon name="arrow" className="h-4 w-4" />
-          </Link>
-        </div>
-      </div>
 
-      <div className="relative mt-14 space-y-4 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-        {rows.map((row, r) => (
-          <div key={r} className="overflow-hidden">
-            <div data-cl-track className="flex w-max gap-4 pr-4">
-              {[...row, ...row].map((c, k) => (
-                <ClientLogo key={`${c.name}-${k}`} client={c} className="w-48 sm:w-56" />
+          <div data-cl-head className="mt-7 flex flex-wrap items-center gap-6">
+            <div>
+              <p className="font-display text-4xl font-extrabold leading-none text-brand">{clients.length}+</p>
+              <p className="eyebrow mt-1 text-ink/50">Happy clients</p>
+            </div>
+            <span className="h-10 w-px bg-ink/15" />
+            <div>
+              <p className="font-display text-4xl font-extrabold leading-none text-brand">{services.length}</p>
+              <p className="eyebrow mt-1 text-ink/50">Services</p>
+            </div>
+          </div>
+
+          <div data-cl-head className="mt-8">
+            <Link href="/clients" className="btn-accent">
+              View all clients <Icon name="arrow" className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+
+        {/* ── right: 10 client logos ── */}
+        <div className="lg:col-span-7">
+          <div
+            data-cl-grid
+            className="relative rounded-[2rem] border border-ink/10 bg-gradient-to-br from-white to-[#E8EEF8] p-4 shadow-[0_40px_80px_-40px_rgba(7,26,61,0.45)] sm:p-6"
+          >
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4 lg:grid-cols-2 xl:grid-cols-5">
+              {list.map((c) => (
+                <Link
+                  key={c.name}
+                  href="/clients"
+                  data-cl-tile
+                  aria-label={`${c.name} — view our clients`}
+                  className="group block rounded-2xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_40px_-20px_rgba(29,95,216,0.55)]"
+                >
+                  <ClientLogo client={c} className="h-24 w-full !px-3 group-hover:!border-accent sm:h-28" />
+                </Link>
               ))}
             </div>
           </div>
-        ))}
+        </div>
       </div>
     </section>
   );
