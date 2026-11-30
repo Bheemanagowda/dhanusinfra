@@ -69,7 +69,7 @@ export default function AboutContent() {
           </div>
 
           <div data-reveal className="relative lg:col-span-6">
-            <Photo src={site.aboutImage} alt={`${site.name} team on site`} className="aspect-[4/3] w-full rounded-[2rem]" />
+            <Photo src="/images/projects/basavanagudi.webp" alt="Glass facade project completed by Dhanush Enterprises in Basavanagudi" className="aspect-[4/3] w-full rounded-[2rem]" />
             <div className="absolute -bottom-6 left-6 rounded-2xl bg-white p-3 shadow-xl sm:left-8">
               <SiteLogo className="h-12 !p-0 !shadow-none !ring-0 sm:h-14" />
             </div>
