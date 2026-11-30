@@ -19,15 +19,13 @@ export default function Home() {
       <About />
       <Services />
       <Process />
-      <Projects />
+      <Projects status="completed" />
       <Stats />
-        <WhyUs />
-    
+      <WhyUs />
       <TestimonialGlobe />
-       <Faq />
-    
+      <Faq />
       <Contact />
-       <Clients />
+      <Clients />
     </main>
   );
 }

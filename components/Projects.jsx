@@ -114,7 +114,7 @@ export default function Projects({ page = false, status, heading, filters = true
         <div ref={grid} className={`${page && !heading && !(filters && cats.length > 2) ? '' : 'mt-10'} grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6`}>
           {list.map((p, i) => (
             <article
-              key={p.title}
+              key={`${p.status}-${p.title}-${i}`}
               data-card
               data-cursor
               className={`group relative overflow-hidden rounded-[1.75rem] ${i % 3 === 1 ? 'lg:mt-12' : ''}`}
@@ -133,7 +133,7 @@ export default function Projects({ page = false, status, heading, filters = true
                   {getService(p.service)?.title || p.category}
                 </span>
                 {p.status === 'ongoing' && (
-                  <span className="flex items-center gap-2 rounded-full bg-accent px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-ink">
+                  <span className="flex items-center gap-2 rounded-full bg-accent px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-white">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> Ongoing
                   </span>
                 )}

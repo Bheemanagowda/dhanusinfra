@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { gsap, useGSAP } from '@/lib/gsap';
-import { services, site } from '@/lib/data';
+import { services, site, getService } from '@/lib/data';
 import { validateEnquiry as validate, sendEnquiry } from '@/lib/validate';
 import SectionLabel from './SectionLabel';
 import Icon from './Icon';
 
 import { primaryPhone, mapEmbed, mapLink } from '@/lib/contact';
+// Background photo — taken from a service in lib/data.js (change the slug to use another one)
+const CONTACT_BG = getService('structural-glazing')?.image;
+
 const empty = { name: '', phone: '', email: '', service: '', message: '' };
 
 export default function Contact() {
@@ -69,7 +72,14 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" ref={root} className="relative overflow-hidden bg-ink py-[50px] text-concrete">
+    <section id="contact" ref={root} className="relative isolate overflow-hidden bg-ink py-[50px] text-concrete">
+      {/* background photo + navy overlay */}
+      <div
+        className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-center bg-fixed"
+        style={{ backgroundImage: CONTACT_BG ? `url(${CONTACT_BG})` : undefined }}
+        aria-hidden="true"
+      />
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-ink/95 via-ink/85 to-ink/95" aria-hidden="true" />
       <div className="pointer-events-none absolute -left-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-accent/20 blur-[120px]" aria-hidden="true" />
       <div className="pointer-events-none absolute -right-40 top-0 h-[26rem] w-[26rem] rounded-full bg-accent/10 blur-[120px]" aria-hidden="true" />
 

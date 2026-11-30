@@ -55,6 +55,18 @@ const paths = {
   ),
   chat: <path d="M4 20l1.4-4A8 8 0 1 1 8 18.7zM9 10h6M9 13h4" />,
   menu: <path d="M4 8h16M4 16h16" />,
+  award: (
+    <>
+      <circle cx="12" cy="9" r="6" />
+      <path d="m9.5 9 1.8 1.8L15 7.2M8.5 14 7 22l5-2.5L17 22l-1.5-8" />
+    </>
+  ),
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8" />
+    </>
+  ),
   warehouse: <path d="M2 21V9l10-6 10 6v12M6 21v-8h12v8M6 16h12M10 21v-3M14 21v-3" />,
   facade: (
     <>

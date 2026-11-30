@@ -24,8 +24,8 @@ export default function ClientsPage() {
 
       <section className="py-14 sm:py-20">
         <div className="container-site grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-          {clients.map((c) => (
-            <ClientLogo key={c.name} client={c} className="h-28 w-full sm:h-36" />
+          {clients.map((c, i) => (
+            <ClientLogo key={c.logo || i} client={c} className="h-28 w-full sm:h-36" />
           ))}
         </div>
 

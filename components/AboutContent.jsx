@@ -40,18 +40,22 @@ export default function AboutContent() {
             <div data-reveal>
               <SectionLabel index="01">Who we are</SectionLabel>
             </div>
-            <h2 data-reveal className="title-flow h-display mt-6 text-[clamp(2.5rem,5.5vw,4.75rem)]">
-              One team for your whole <span className="text-accent">building.</span>
+            <h2 data-reveal className="title-flow h-display mt-6 text-[clamp(2.25rem,4.5vw,3.5rem)]">
+              Introducing <span className="text-accent">Dhanush Enterprises.</span>
             </h2>
+            <p data-reveal className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand px-4 py-1.5 font-mono text-xs uppercase tracking-[0.2em] text-white">
+              Established 2005 · Aluminium &amp; Glass Work
+            </p>
             <div data-reveal className="mt-6 space-y-4 text-[17px] leading-relaxed text-ink/70">
               <p>
-                {site.name} is a Bengaluru-based construction and facade company. We build commercial spaces and
-                pre-engineered buildings, and we design, fabricate and install the glass, aluminium, ACP, Fundermax and
-                UPVC systems that give a building its face.
+                We introduce ourselves as <strong className="text-ink">Dhanush Enterprises</strong>, a young company
+                established in 2005 with a vision to excel in the business of satisfaction. We focus on customer delight
+                and service, providing products that withstand the test of time without compromise. Our core business is
+                aluminium and glass work, with the aim of providing the best of our services to our clients.
               </p>
               <p>
-                Because civil work, facades, glazing and interiors are handled by one team, our clients get a single point
-                of contact, one schedule and one accountable partner — instead of juggling several contractors.
+                We are experienced in aluminium fabrication, with a team of skilled workmen, technicians and
+                professionals who take every project to completion with perfection and on schedule.
               </p>
             </div>
             <div data-reveal className="mt-8 flex flex-wrap gap-3">

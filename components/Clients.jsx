@@ -78,12 +78,12 @@ export default function Clients() {
             className="relative rounded-[2rem] border border-ink/10 bg-gradient-to-br from-white to-[#E8EEF8] p-4 shadow-[0_40px_80px_-40px_rgba(7,26,61,0.45)] sm:p-6"
           >
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4 lg:grid-cols-2 xl:grid-cols-5">
-              {list.map((c) => (
+              {list.map((c, i) => (
                 <Link
-                  key={c.name}
+                  key={c.logo || i}
                   href="/clients"
                   data-cl-tile
-                  aria-label={`${c.name} — view our clients`}
+                  aria-label={`Client ${i + 1} — view our clients`}
                   className="group block rounded-2xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_40px_-20px_rgba(29,95,216,0.55)]"
                 >
                   <ClientLogo client={c} className="h-24 w-full !px-3 group-hover:!border-accent sm:h-28" />
