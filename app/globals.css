@@ -1,0 +1,164 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #071A3D;
+  --concrete: #F4F6FA;
+  --accent: #1D5FD8;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: auto;
+  }
+  html.is-loading,
+  html.is-loading body {
+    overflow: hidden;
+  }
+  body {
+    @apply bg-concrete font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-site px-5 sm:px-8 lg:px-12;
+  }
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.22em];
+  }
+  .h-display {
+    @apply font-display font-extrabold uppercase leading-[0.88] tracking-[-0.01em];
+  }
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-full px-6 py-3.5 text-sm font-semibold transition-colors duration-300;
+  }
+  .btn-accent {
+    @apply btn bg-accent text-white hover:bg-ink hover:text-concrete;
+  }
+  .btn-ghost {
+    @apply btn border border-current hover:bg-ink hover:text-concrete;
+  }
+  .btn-light {
+    @apply btn bg-concrete text-ink hover:bg-accent hover:text-white;
+  }
+  .field {
+    @apply w-full rounded-xl border border-ink/15 bg-white/70 px-4 py-3.5 text-[15px] outline-none transition placeholder:text-ink/40 focus:border-ink focus:bg-white;
+  }
+}
+
+@layer utilities {
+  .bg-grid {
+    background-image: linear-gradient(rgba(7,26,61, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(7,26,61, 0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .bg-grid-light {
+    background-image: linear-gradient(rgba(244,246,250, 0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(244,246,250, 0.09) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .text-outline {
+    -webkit-text-stroke: 1.5px currentColor;
+    -webkit-text-fill-color: transparent;
+  }
+  /* Section titles: a band of warm colour flows through the letters */
+  .title-flow {
+    --flow-base: #071A3D;
+    background-image: linear-gradient(
+      100deg,
+      var(--flow-base) 0%,
+      var(--flow-base) 38%,
+      #1D5FD8 46%,
+      #9EC1FF 50%,
+      #1D5FD8 54%,
+      var(--flow-base) 62%,
+      var(--flow-base) 100%
+    );
+    background-size: 250% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: title-flow 4.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  .title-flow-light {
+    --flow-base: #F4F6FA;
+  }
+  /* accent words keep their solid orange */
+  .title-flow .text-accent {
+    -webkit-text-fill-color: #1d5fd8;
+  }
+  .title-flow-light .text-accent {
+    -webkit-text-fill-color: #6e9bff;
+  }
+}
+
+@keyframes title-flow {
+  0% {
+    background-position: 100% 0;
+  }
+  70%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* Brighter blue for accent text sitting on the dark navy sections */
+.bg-ink .text-accent,
+.bg-coal .text-accent {
+  color: #6e9bff;
+}
+.bg-ink .bg-concrete .text-accent,
+.bg-ink .bg-white .text-accent {
+  color: #1d5fd8;
+}
+
+.bg-ink .hover\:text-accent:hover,
+.bg-coal .hover\:text-accent:hover {
+  color: #6e9bff;
+}
+
+/* Film grain overlay for a tactile, premium feel */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
