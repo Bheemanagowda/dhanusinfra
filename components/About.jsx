@@ -142,7 +142,7 @@ export default function About() {
             <video
               ref={img}
               className="absolute inset-0 h-full w-full bg-ink object-cover will-change-transform"
-              src="/video/v1.mp4"
+              src="/video/v3.mp4"
               poster={site.aboutImage}
               autoPlay
               muted
