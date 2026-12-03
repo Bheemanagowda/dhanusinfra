@@ -136,6 +136,13 @@ const paths = {
     </>
   ),
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  // used by "Lift Glazing Work" and "Glass Partition & Patch Fitting Works" in lib/data.js
+  'panels-top-left': (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="1" />
+      <path d="M3 9h18M9 9v12M13 13l3-3M13 17l5-5" />
+    </>
+  ),
 };
 
 export default function Icon({ name, className = 'h-6 w-6', strokeWidth = 1.6 }) {

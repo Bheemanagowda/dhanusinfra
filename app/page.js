@@ -10,6 +10,7 @@ import TestimonialGlobe from '@/components/TestimonialGlobe';
 import Faq from '@/components/Faq';
 import WhyUs from '@/components/WhyUs';
 import Contact from '@/components/Contact';
+import Brands from '@/components/Brands';
 
 export default function Home() {
   return (
@@ -21,6 +22,7 @@ export default function Home() {
       <Process />
       <Projects status="completed" />
       <Stats />
+      <Brands/>
       <WhyUs />
       <TestimonialGlobe />
       <Faq />

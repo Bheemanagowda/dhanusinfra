@@ -48,7 +48,7 @@ export default function AboutContent() {
             </p>
             <div data-reveal className="mt-6 space-y-4 text-[17px] leading-relaxed text-ink/70">
               <p>
-                We introduce ourselves as <strong className="text-ink">Dhanush Enterprises</strong>, a young company
+                We introduce ourselves as <strong className="text-ink">Dhanush Infra </strong>, a young company
                 established in 2005 with a vision to excel in the business of satisfaction. We focus on customer delight
                 and service, providing products that withstand the test of time without compromise. Our core business is
                 aluminium and glass work, with the aim of providing the best of our services to our clients.

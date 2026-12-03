@@ -2,6 +2,10 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay, Pagination } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/pagination';
 import { services, serviceSteps, getService, site } from '@/lib/data';
 import { useReveal } from '@/lib/useReveal';
 import PageHero from './PageHero';
@@ -11,10 +15,22 @@ import Photo from './Photo';
 import Icon from './Icon';
 
 import { primaryPhone } from '@/lib/contact';
+
+// Extra photos shown in the image slider on a service page (after the main service photo).
+// Files live in /public/images/services/<folder>/1.webp, 2.webp …
+const serviceGallery = {
+  'glass-partition-patch-fitting': [1, 2, 3].map((n) => `/images/services/glass-partition/${n}.webp`),
+  'lift-glazing-work': [1, 2, 3, 4].map((n) => `/images/services/lift-glazing-work/${n}.webp`),
+};
+
 export default function ServiceDetail({ slug }) {
   const s = getService(slug);
   const root = useRef(null);
   const [enquiry, setEnquiry] = useState(false);
+  const [zoom, setZoom] = useState(null);
+  const photos = serviceGallery[slug] || [];
+  const slides = [s.image, ...photos].filter(Boolean);
+  const swiperRef = useRef(null);
   useReveal(root, [slug]);
 
   const i = services.findIndex((x) => x.slug === slug);
@@ -51,9 +67,61 @@ export default function ServiceDetail({ slug }) {
 
         {/* main content */}
         <article className="space-y-16 lg:col-span-8 xl:col-span-9">
-          <div data-reveal className="relative">
-            <Photo src={s.image} alt={s.title} tone={s.tone} icon={s.icon} className="aspect-[16/9] w-full rounded-[1.75rem]" />
-            <div className="absolute bottom-4 left-4 flex flex-wrap gap-2 sm:bottom-6 sm:left-6">
+          {/* image slider — main service photo + extra work photos */}
+          <div data-reveal className="relative overflow-hidden rounded-[1.75rem]">
+            <Swiper
+              modules={[Autoplay, Pagination]}
+              onSwiper={(sw) => (swiperRef.current = sw)}
+              slidesPerView={1}
+              loop={slides.length > 1}
+              speed={800}
+              autoplay={slides.length > 1 ? { delay: 4000, disableOnInteraction: false, pauseOnMouseEnter: true } : false}
+              pagination={{ clickable: true }}
+              className="service-slider aspect-[16/9] w-full [&_.swiper-pagination-bullet-active]:!bg-white [&_.swiper-pagination-bullet]:!bg-white/70 [&_.swiper-pagination]:!bottom-auto [&_.swiper-pagination]:!top-4"
+            >
+              {slides.map((src, k) => (
+                <SwiperSlide key={`${src}-${k}`}>
+                  <button
+                    type="button"
+                    onClick={() => setZoom(src)}
+                    className="group block h-full w-full"
+                    aria-label={`View ${s.title} photo ${k + 1}`}
+                  >
+                    <Photo
+                      src={src}
+                      alt={`${s.title} — photo ${k + 1}`}
+                      tone={s.tone}
+                      icon={k === 0 ? s.icon : undefined}
+                      className="h-full w-full"
+                      innerClassName="transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </button>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+
+            {slides.length > 1 && (
+              <div className="absolute bottom-4 right-4 z-10 flex gap-2 sm:bottom-6 sm:right-6">
+                <button
+                  type="button"
+                  onClick={() => swiperRef.current?.slidePrev()}
+                  className="grid h-11 w-11 place-items-center rounded-full bg-white/90 text-ink shadow-lg backdrop-blur transition-colors hover:bg-accent hover:text-white"
+                  aria-label="Previous photo"
+                >
+                  <Icon name="chevronLeft" className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => swiperRef.current?.slideNext()}
+                  className="grid h-11 w-11 place-items-center rounded-full bg-accent text-white shadow-lg transition-colors hover:bg-ink"
+                  aria-label="Next photo"
+                >
+                  <Icon name="chevronRight" className="h-5 w-5" />
+                </button>
+              </div>
+            )}
+
+            <div className="pointer-events-none absolute bottom-4 left-4 z-10 flex max-w-[65%] flex-wrap gap-2 sm:bottom-6 sm:left-6">
               {s.points.map((p) => (
                 <span key={p} className="rounded-full bg-concrete/90 px-3 py-1.5 text-xs font-semibold backdrop-blur">
                   {p}
@@ -144,6 +212,27 @@ export default function ServiceDetail({ slug }) {
           </nav>
         </article>
       </div>
+
+      {zoom && (
+        <div
+          className="fixed inset-0 z-[100] grid place-items-center bg-ink/90 p-4 backdrop-blur-sm"
+          onClick={() => setZoom(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${s.title} photo`}
+        >
+          <button
+            type="button"
+            onClick={() => setZoom(null)}
+            className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white text-ink"
+            aria-label="Close"
+          >
+            <Icon name="close" className="h-5 w-5" />
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={zoom} alt={s.title} className="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl" />
+        </div>
+      )}
 
       {enquiry && <EnquiryModal item={s} type="service" onClose={() => setEnquiry(false)} />}
     </>
