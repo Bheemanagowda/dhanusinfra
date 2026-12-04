@@ -99,6 +99,7 @@ export default function Brands() {
                   src={brand.logo}
                   alt={`Brand ${index + 1}`}
                   fill
+                  unoptimized
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 25vw"
                   className="object-contain transition-transform duration-300 group-hover:scale-105"
                 />
