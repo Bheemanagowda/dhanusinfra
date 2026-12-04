@@ -67,7 +67,13 @@ export default function Projects({ page = false, status, heading, filters = true
   return (
     <section id={page ? undefined : 'projects'} ref={root} className={`bg-sand/50 ${page ? 'py-14 sm:py-20' : 'py-[50px]'}`}>
       <div className="container-site">
-        <div className={`flex flex-col gap-8 lg:flex-row lg:justify-between ${page ? 'lg:items-center' : 'lg:items-end'}`}>
+        <div
+          className={
+            page
+              ? 'flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between'
+              : 'flex flex-col items-center gap-8 text-center'
+          }
+        >
           {page ? (
             <div data-proj-head>
               {heading && (
@@ -79,8 +85,8 @@ export default function Projects({ page = false, status, heading, filters = true
               )}
             </div>
           ) : (
-          <div>
-            <div data-proj-head>
+          <div className="mx-auto max-w-3xl">
+            <div data-proj-head className="flex justify-center">
               <SectionLabel index="04">Selected work</SectionLabel>
             </div>
             <h2 data-proj-head className="title-flow h-display mt-6 text-[clamp(2.25rem,4.5vw,3.5rem)]">
@@ -92,7 +98,12 @@ export default function Projects({ page = false, status, heading, filters = true
           )}
 
           {filters && cats.length > 2 && (
-          <div data-proj-head className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter projects">
+          <div
+            data-proj-head
+            className={`-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 ${page ? '' : 'sm:justify-center'}`}
+            role="tablist"
+            aria-label="Filter projects"
+          >
             {cats.map((f) => (
               <button
                 key={f}
@@ -116,7 +127,6 @@ export default function Projects({ page = false, status, heading, filters = true
             <article
               key={`${p.status}-${p.title}-${i}`}
               data-card
-              data-cursor
               className={`group relative overflow-hidden rounded-[1.75rem] ${i % 3 === 1 ? 'lg:mt-12' : ''}`}
             >
               <Photo
@@ -138,9 +148,6 @@ export default function Projects({ page = false, status, heading, filters = true
                   </span>
                 )}
               </span>
-              <span className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-accent text-white transition-transform duration-500 group-hover:rotate-45">
-                <Icon name="arrowUpRight" className="h-5 w-5" />
-              </span>
               <div className="absolute inset-x-0 bottom-0 p-6 text-concrete">
                 <p className="font-mono text-xs text-concrete/70">{p.location}</p>
                 <h3 className="mt-2 font-display text-3xl font-bold uppercase leading-none">{p.title}</h3>
@@ -159,7 +166,6 @@ export default function Projects({ page = false, status, heading, filters = true
                   </div>
                 )}
               </div>
-              <Link href={`/services/${p.service}`} className="absolute inset-0" aria-label={`${p.title} — ${getService(p.service)?.title}`} />
             </article>
           ))}
         </div>
@@ -168,9 +174,6 @@ export default function Projects({ page = false, status, heading, filters = true
           <div className="mt-16 flex flex-wrap justify-center gap-3 lg:mt-24">
             <Link href="/projects/completed" className="btn-ghost">
               Completed projects <Icon name="arrow" className="h-4 w-4" />
-            </Link>
-            <Link href="/projects/ongoing" className="btn-accent">
-              Ongoing projects <Icon name="arrow" className="h-4 w-4" />
             </Link>
           </div>
         )}

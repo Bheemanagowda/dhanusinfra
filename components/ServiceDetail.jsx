@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
@@ -20,7 +20,16 @@ import { primaryPhone } from '@/lib/contact';
 // Files live in /public/images/services/<folder>/1.webp, 2.webp …
 const serviceGallery = {
   'glass-partition-patch-fitting': [1, 2, 3].map((n) => `/images/services/glass-partition/${n}.webp`),
-  'lift-glazing-work': [1, 2, 3, 4].map((n) => `/images/services/lift-glazing-work/${n}.webp`),
+  'lift-glazing-work': [1, 2].map((n) => `/images/services/lift-glazing-work/${n}.webp`),  'skylights-and-patch-fittings': Array.from({length:4},(_,n)=>`/images/services/skylights-and-patch-fittings/${n+1}.webp`),
+  // railings: 1.webp … 51.webp
+  railings: Array.from({ length: 51 }, (_, n) => `/images/services/railings/${n + 1}.webp`),
+};
+
+// Videos shown in the "Watch our work" section of a service page.
+// Files live in /public/video/<folder>/1.mp4, 2.mp4 …
+const serviceVideos = {
+  'shower-cubicles': Array.from({ length: 3 }, (_, n) => `/video/shower-cubicle/${n + 1}.mp4`),
+  'glass-partition-patch-fitting': Array.from({ length: 2 }, (_, n) => `/video/glass-partition/${n + 1}.mp4`),
 };
 
 export default function ServiceDetail({ slug }) {
@@ -30,7 +39,12 @@ export default function ServiceDetail({ slug }) {
   const [zoom, setZoom] = useState(null);
   const photos = serviceGallery[slug] || [];
   const slides = [s.image, ...photos].filter(Boolean);
+  const videos = serviceVideos[slug] || [];
   const swiperRef = useRef(null);
+  // Swiper's loop mode re-orders slides in the browser, so the slider is only
+  // rendered after mount (avoids the hydration mismatch error).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   useReveal(root, [slug]);
 
   const i = services.findIndex((x) => x.slug === slug);
@@ -69,6 +83,9 @@ export default function ServiceDetail({ slug }) {
         <article className="space-y-16 lg:col-span-8 xl:col-span-9">
           {/* image slider — main service photo + extra work photos */}
           <div data-reveal className="relative overflow-hidden rounded-[1.75rem]">
+            {!mounted ? (
+              <Photo src={slides[0]} alt={s.title} tone={s.tone} icon={s.icon} className="aspect-[16/9] w-full" />
+            ) : (
             <Swiper
               modules={[Autoplay, Pagination]}
               onSwiper={(sw) => (swiperRef.current = sw)}
@@ -76,7 +93,7 @@ export default function ServiceDetail({ slug }) {
               loop={slides.length > 1}
               speed={800}
               autoplay={slides.length > 1 ? { delay: 4000, disableOnInteraction: false, pauseOnMouseEnter: true } : false}
-              pagination={{ clickable: true }}
+              pagination={{ clickable: true, dynamicBullets: true }}
               className="service-slider aspect-[16/9] w-full [&_.swiper-pagination-bullet-active]:!bg-white [&_.swiper-pagination-bullet]:!bg-white/70 [&_.swiper-pagination]:!bottom-auto [&_.swiper-pagination]:!top-4"
             >
               {slides.map((src, k) => (
@@ -99,8 +116,9 @@ export default function ServiceDetail({ slug }) {
                 </SwiperSlide>
               ))}
             </Swiper>
+            )}
 
-            {slides.length > 1 && (
+            {mounted && slides.length > 1 && (
               <div className="absolute bottom-4 right-4 z-10 flex gap-2 sm:bottom-6 sm:right-6">
                 <button
                   type="button"
@@ -141,6 +159,29 @@ export default function ServiceDetail({ slug }) {
               Enquire about {s.title} <Icon name="arrow" className="h-4 w-4" />
             </button>
           </section>
+
+          {videos.length > 0 && (
+            <section data-reveal>
+              <h2 className="h-display text-[clamp(2.25rem,4.5vw,3.75rem)]">
+                Watch our <span className="text-accent">work</span>
+              </h2>
+              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {videos.map((src, k) => (
+                  <div key={src} className="overflow-hidden rounded-2xl bg-ink shadow-lg">
+                    <video
+                      src={src}
+                      controls
+                      muted
+                      playsInline
+                      preload="metadata"
+                      className="aspect-[3/4] w-full bg-ink object-cover"
+                      aria-label={`${s.title} video ${k + 1}`}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section data-reveal>
             <h2 className="h-display text-[clamp(2.25rem,4.5vw,3.75rem)]">
