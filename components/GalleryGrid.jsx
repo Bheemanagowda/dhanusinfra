@@ -1,68 +1,123 @@
-
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { gsap, useGSAP, ScrollTrigger } from '@/lib/gsap';
-import { gallery } from '@/lib/data';
-import Photo from './Photo';
+import { gsap, useGSAP } from '@/lib/gsap';
+import { gallery, galleryCategories } from '@/lib/data';
 import Icon from './Icon';
+
+// how many columns at each screen width
+function columnsFor(width) {
+  if (width >= 1024) return 4;
+  if (width >= 640) return 3;
+  return 2;
+}
 
 export default function GalleryGrid() {
   const root = useRef(null);
+  const [tab, setTab] = useState('all');
   const [index, setIndex] = useState(null);
+  const [cols, setCols] = useState(4);
+  // photos whose file is missing are hidden automatically
+  const [missing, setMissing] = useState(() => new Set());
 
-  const list = gallery || [];
+  const markMissing = useCallback((src) => {
+    setMissing((prev) => {
+      if (prev.has(src)) return prev;
+      const next = new Set(prev);
+      next.add(src);
+      return next;
+    });
+  }, []);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
+  const all = (gallery || []).filter((g) => !missing.has(g.src));
+  const list = tab === 'all' ? all : all.filter((g) => g.category === tab);
+  const countFor = (slug) => (slug === 'all' ? all.length : all.filter((g) => g.category === slug).length);
+  const tabs = [{ slug: 'all', label: 'All' }, ...(galleryCategories || [])].filter((t) => countFor(t.slug) > 0);
 
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('[data-tile]', {
-          y: 60,
-          autoAlpha: 0,
-          duration: 1,
-          stagger: 0.05,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: root.current,
-            start: 'top 80%',
-          },
-          onComplete: () => ScrollTrigger.refresh(),
-        });
-      });
+  // spread photos across columns left → right, so the order stays 1, 2, 3, 4 …
+  const columns = Array.from({ length: cols }, () => []);
+  list.forEach((g, i) => columns[i % cols].push({ ...g, i }));
 
-      return () => mm.revert();
-    },
-    { scope: root }
-  );
+  // responsive column count
+  useEffect(() => {
+    const update = () => setCols(columnsFor(window.innerWidth));
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+
+  // catch images that failed before React was ready
+  useEffect(() => {
+    root.current?.querySelectorAll('img[data-gallery-img]').forEach((img) => {
+      if (img.complete && img.naturalWidth === 0) markMissing(img.getAttribute('src'));
+    });
+  }, [markMissing, tab]);
+
+  const changeTab = (slug) => {
+    setIndex(null);
+    setTab(slug);
+  };
 
   return (
     <section ref={root} className="py-14 sm:py-20">
       <div className="container-site">
-
-        {/* Gallery Images */}
-        <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>*]:mb-4">
-
-          {list.map((g, i) => (
+        {/* ── tabs ── */}
+        <div
+          className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0"
+          role="tablist"
+          aria-label="Gallery categories"
+        >
+          {tabs.map((t) => (
             <button
-              key={g.src}
+              key={t.slug}
               type="button"
-              data-tile
-              onClick={() => setIndex(i)}
-              className="group relative block w-full break-inside-avoid overflow-hidden rounded-[1.5rem] text-left"
-              aria-label={`Open image ${i + 1}`}
+              role="tab"
+              aria-selected={tab === t.slug}
+              onClick={() => changeTab(t.slug)}
+              className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+                tab === t.slug ? 'border-ink bg-ink text-concrete' : 'border-ink/20 bg-white hover:border-ink'
+              }`}
             >
-              <Photo
-                src={g.src}
-                alt={g.title || `Gallery image ${i + 1}`}
-                tone={g.tone}
-                className="aspect-[4/5] w-full"
-                innerClassName="transition-transform duration-[1.2s] ease-out group-hover:scale-110"
-              />
+              {t.label}
+              <span className={`font-mono text-[11px] ${tab === t.slug ? 'text-concrete/60' : 'text-ink/40'}`}>
+                {countFor(t.slug)}
+              </span>
             </button>
           ))}
+        </div>
 
+        {/* ── photos — each in its own natural shape (never cropped) ── */}
+        <div key={tab} className="flex items-start gap-3 sm:gap-4">
+          {columns.map((col, c) => (
+            <div key={c} className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4">
+              {col.map((g) => (
+                <button
+                  key={g.src}
+                  type="button"
+                  onClick={() => setIndex(g.i)}
+                  className="group relative block w-full overflow-hidden rounded-2xl bg-sand text-left shadow-sm ring-1 ring-ink/5 transition-shadow hover:shadow-xl"
+                  aria-label={`Open ${g.title}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    data-gallery-img
+                    src={g.src}
+                    alt={g.title}
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => markMissing(g.src)}
+                    className="block h-auto min-h-[8rem] w-full transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+                  />
+                  <span className="absolute left-2 top-2 rounded-full bg-ink/75 px-2.5 py-1 font-mono text-[11px] font-semibold text-white backdrop-blur">
+                    {tab === 'all' ? `${g.categoryLabel} · ${g.number}` : g.number}
+                  </span>
+                  <span className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow transition-opacity duration-300 group-hover:opacity-100">
+                    <Icon name="expand" className="h-4 w-4" />
+                  </span>
+                </button>
+              ))}
+            </div>
+          ))}
         </div>
 
         {list.length === 0 && (
@@ -70,11 +125,10 @@ export default function GalleryGrid() {
             No gallery images available.
           </p>
         )}
-
       </div>
 
       {/* Image Lightbox */}
-      {index !== null && (
+      {index !== null && list[index] && (
         <Lightbox
           items={list}
           index={index}
@@ -137,6 +191,7 @@ function Lightbox({ items, index, setIndex }) {
 
   useEffect(() => {
     window.__lenis?.stop();
+    document.body.style.overflow = 'hidden';
 
     const onKey = (e) => {
       if (e.key === 'Escape') close();
@@ -148,6 +203,7 @@ function Lightbox({ items, index, setIndex }) {
 
     return () => {
       window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
       window.__lenis?.start();
     };
   }, [close, go]);
@@ -166,30 +222,37 @@ function Lightbox({ items, index, setIndex }) {
       }
     >
       {/* Lightbox Header */}
-      <div className="flex items-center justify-end">
+      <div className="flex items-center justify-between gap-4">
+        <p className="font-mono text-sm text-concrete/70">
+          {item.categoryLabel} · Photo {item.number}
+          <span className="ml-3 text-concrete/40">
+            {index + 1} / {items.length}
+          </span>
+        </p>
         <button
           type="button"
           onClick={close}
-          className="grid h-11 w-11 place-items-center rounded-full bg-concrete/10 hover:bg-accent hover:text-white"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-concrete/10 hover:bg-accent hover:text-white"
           aria-label="Close"
         >
           <Icon name="close" className="h-5 w-5" />
         </button>
       </div>
 
-      {/* Lightbox Image */}
+      {/* Lightbox Image — full photo, never cropped */}
       <div
-        className="relative flex flex-1 items-center justify-center py-4"
+        className="relative flex min-h-0 flex-1 items-center justify-center py-4"
         onMouseDown={(e) =>
           e.target === e.currentTarget && close()
         }
       >
-        <div ref={frame} className="w-full max-w-3xl">
-          <Photo
+        <div ref={frame} className="flex h-full w-full items-center justify-center px-14">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={item.src}
             src={item.src}
-            alt={item.title || 'Gallery image'}
-            tone={item.tone}
-            className="aspect-[4/5] max-h-[72svh] w-full rounded-[1.5rem]"
+            alt={item.title}
+            className="max-h-full max-w-full rounded-2xl object-contain shadow-2xl"
           />
         </div>
 

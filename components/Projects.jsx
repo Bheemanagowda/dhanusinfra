@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap';
 import { projects, projectFilters, getService } from '@/lib/data';
 import Photo from './Photo';
@@ -23,6 +23,31 @@ export default function Projects({ page = false, status, heading, filters = true
   const cats = projectFilters.filter((f) => f === 'All' || base.some((p) => p.category === f));
   const all = filter === 'All' ? base : base.filter((p) => p.category === filter);
   const list = page ? all : all.slice(0, 6);
+
+  // Image popup — click a project to open, ✕ / Esc / background click to close
+  const [active, setActive] = useState(null); // index in `list`, or null
+  const current = active === null ? null : list[active];
+  const close = () => setActive(null);
+  const showPrev = () => setActive((a) => (a - 1 + list.length) % list.length);
+  const showNext = () => setActive((a) => (a + 1) % list.length);
+
+  useEffect(() => {
+    if (active === null) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') showPrev();
+      if (e.key === 'ArrowRight') showNext();
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    window.__lenis?.stop?.();
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+      window.__lenis?.start?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, list.length]);
 
   // Entrance on scroll
   useGSAP(
@@ -127,7 +152,7 @@ export default function Projects({ page = false, status, heading, filters = true
             <article
               key={`${p.status}-${p.title}-${i}`}
               data-card
-              className={`group relative overflow-hidden rounded-[1.75rem] ${i % 3 === 1 ? 'lg:mt-12' : ''}`}
+              className={`group relative cursor-pointer overflow-hidden rounded-[1.75rem] ${i % 3 === 1 ? 'lg:mt-12' : ''}`}
             >
               <Photo
                 src={p.image}
@@ -166,6 +191,12 @@ export default function Projects({ page = false, status, heading, filters = true
                   </div>
                 )}
               </div>
+              <button
+                type="button"
+                onClick={() => setActive(i)}
+                className="absolute inset-0"
+                aria-label={`View photo — ${p.title}`}
+              />
             </article>
           ))}
         </div>
@@ -178,6 +209,71 @@ export default function Projects({ page = false, status, heading, filters = true
           </div>
         )}
       </div>
+
+      {/* ── image popup ── */}
+      {current && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/95 p-4 backdrop-blur-sm sm:p-8"
+          onClick={close}
+          role="dialog"
+          aria-modal="true"
+          aria-label={current.title}
+        >
+          <button
+            type="button"
+            onClick={close}
+            className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-white text-ink transition-colors hover:bg-accent hover:text-white sm:right-6 sm:top-6"
+            aria-label="Close"
+          >
+            <Icon name="close" className="h-5 w-5" />
+          </button>
+
+          {list.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showPrev();
+                }}
+                className="absolute left-3 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink transition-colors hover:bg-accent hover:text-white sm:left-6"
+                aria-label="Previous project"
+              >
+                <Icon name="chevronLeft" className="h-6 w-6" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showNext();
+                }}
+                className="absolute right-3 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-accent text-white transition-colors hover:bg-white hover:text-ink sm:right-6"
+                aria-label="Next project"
+              >
+                <Icon name="chevronRight" className="h-6 w-6" />
+              </button>
+            </>
+          )}
+
+          <figure className="flex max-h-full w-full max-w-5xl flex-col items-center" onClick={(e) => e.stopPropagation()}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={current.image}
+              src={current.image}
+              alt={`${current.title} — ${current.location}`}
+              className="max-h-[75vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
+            />
+            <figcaption className="mt-5 text-center text-concrete">
+              <p className="font-mono text-xs text-concrete/60">{current.location}</p>
+              <p className="mt-2 font-display text-2xl font-bold uppercase leading-none sm:text-3xl">{current.title}</p>
+              {current.meta && <p className="mt-2 text-sm text-concrete/70">{current.meta}</p>}
+              <p className="mt-3 font-mono text-xs text-concrete/40">
+                {active + 1} / {list.length}
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+      )}
     </section>
   );
 }

@@ -6,7 +6,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
-import { services, serviceSteps, getService, site } from '@/lib/data';
+import { services, serviceSteps, getService, site, gallery } from '@/lib/data';
 import { useReveal } from '@/lib/useReveal';
 import PageHero from './PageHero';
 import ServiceSidebar from './ServiceSidebar';
@@ -23,6 +23,29 @@ const serviceGallery = {
   'lift-glazing-work': [1, 2].map((n) => `/images/services/lift-glazing-work/${n}.webp`),  'skylights-and-patch-fittings': Array.from({length:4},(_,n)=>`/images/services/skylights-and-patch-fittings/${n+1}.webp`),
   // railings: 1.webp … 51.webp
   railings: Array.from({ length: 51 }, (_, n) => `/images/services/railings/${n + 1}.webp`),
+  'pre-engineered-buildings': Array.from(
+  { length: 8 },
+  (_, n) => `/images/services/pre-engineering/${n + 1}.webp`
+),
+};
+
+// Gallery tab (lib/data.js → gallerySets) used for each service page slider.
+// Photos come from /public/images/completed-projects/<folder>/ — the same photos as the Gallery page.
+const serviceGalleryTab = {
+  'commercial-construction': 'commercial-construction',
+  'pre-engineered-buildings': 'peb',
+  'facade-and-glazing': 'facade-glazing',
+  'commercial-interiors': 'commercial-interior',
+  'acp-cladding': 'acp-cladding',
+  'structural-glazing': 'structural-glazing',
+  'fundermax-panelling': 'fundermax-panelling',
+  'upvc-and-turnkey-projects': 'upvc',
+  'aluminium-fabrication': 'aluminium-fabrication',
+  'semi-unitized-system': 'semi-unitized-system',
+  'skylights-and-patch-fittings': 'skylight-patch-fittings',
+  railings: 'railings',
+  'lift-glazing-work': 'lifts',
+  'glass-partition-patch-fitting': 'glass-partition',
 };
 
 // Videos shown in the "Watch our work" section of a service page.
@@ -30,6 +53,7 @@ const serviceGallery = {
 const serviceVideos = {
   'shower-cubicles': Array.from({ length: 3 }, (_, n) => `/video/shower-cubicle/${n + 1}.mp4`),
   'glass-partition-patch-fitting': Array.from({ length: 2 }, (_, n) => `/video/glass-partition/${n + 1}.mp4`),
+
 };
 
 export default function ServiceDetail({ slug }) {
@@ -37,8 +61,10 @@ export default function ServiceDetail({ slug }) {
   const root = useRef(null);
   const [enquiry, setEnquiry] = useState(false);
   const [zoom, setZoom] = useState(null);
-  const photos = serviceGallery[slug] || [];
-  const slides = [s.image, ...photos].filter(Boolean);
+  // completed-project photos for this service (falls back to the old services/<folder> photos)
+  const tabPhotos = (gallery || []).filter((g) => g.category === serviceGalleryTab[slug]).map((g) => g.src);
+  const photos = tabPhotos.length ? tabPhotos : serviceGallery[slug] || [];
+  const slides = [...new Set([s.image, ...photos].filter(Boolean))];
   const videos = serviceVideos[slug] || [];
   const swiperRef = useRef(null);
   // Swiper's loop mode re-orders slides in the browser, so the slider is only
